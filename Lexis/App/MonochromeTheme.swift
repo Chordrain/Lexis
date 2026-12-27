@@ -12,9 +12,11 @@ enum MonochromeTheme {
     static let splitDivider = Color(white: 0.83)
     static let toolbarDivider = Color(white: 0.88)
 
-    static let popoverBackground = Color(white: 0.855)    // #DADADA - single-layer gray popup
+    static let popoverBackground = Color(white: 0.855)    // #DADADA - legacy popup token
     static let popoverBorder = Color(white: 0.75)
     static let searchBackground = Color(white: 0.918)     // #EAEAEA - invariant on focus/input
+    static let sidebarCapsuleBackground = Color(white: 0.843) // #D7D7D7 - matches search delta on 0.91 sidebar
+    static let translucentSidebarCapsuleBackground = Color(white: 0.0, opacity: 0.075)
 
     // MARK: - Typography Colors (Strictly R = G = B)
     static let primaryText = Color(white: 0.08)

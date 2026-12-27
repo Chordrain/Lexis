@@ -32,10 +32,10 @@ struct MainSplitView: View {
     @State private var selectedWordID: UUID?
     @State private var isEditing = false
 
-    // Add-word single-layer gray popup state
-    @State private var isShowingAddPopover = false
+    // Top-bar morphing add-word capsule state
+    @State private var isAddingWord = false
     @State private var newWordDraft = ""
-    @State private var addPopoverFocusID = 0
+    @State private var addInputFocusID = 0
 
     // Search state
     @State private var searchQuery = ""
@@ -69,13 +69,27 @@ struct MainSplitView: View {
                     entries: displayedEntries,
                     selectedWordID: selectedWordID,
                     isTranslucent: isTranslucent,
+                    isAddingWord: isAddingWord,
+                    newWordDraft: $newWordDraft,
+                    addWordFocusID: addInputFocusID,
                     onSelectWord: { entry in
+                        dismissAddWordInput()
                         selectWord(entry.id, recordInHistory: true, exitEditing: true)
                     },
                     onTapAddButton: {
-                        toggleAddWordPopover()
+                        openAddWordInput()
+                    },
+                    onFocusAddInput: {
+                        addInputFocusID += 1
+                    },
+                    onCommitNewWord: {
+                        commitNewWord()
+                    },
+                    onCancelAddWord: {
+                        dismissAddWordInput()
                     },
                     onRenameWord: { entry in
+                        dismissAddWordInput()
                         selectWord(entry.id, recordInHistory: true, exitEditing: false)
                         isEditing = true
                         editorTitleFocusID += 1
@@ -120,28 +134,6 @@ struct MainSplitView: View {
                         .ignoresSafeArea()
                 }
             }
-
-            // Dismiss backdrop + Single-layer gray popup anchored directly beneath `+`
-            if isShowingAddPopover {
-                Color.black.opacity(0.001)
-                    .ignoresSafeArea()
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        dismissAddWordPopover()
-                    }
-
-                AddWordPopoverView(
-                    draftTerm: $newWordDraft,
-                    focusRequestID: addPopoverFocusID,
-                    onCommit: commitNewWord,
-                    onCancel: dismissAddWordPopover
-                )
-                .offset(
-                    x: MonochromeTheme.sidebarWidth - AddWordPopoverView.popupWidth - 9,
-                    y: MonochromeTheme.topBarHeight - 8
-                )
-                .transition(.opacity.animation(.easeOut(duration: 0.1)))
-            }
         }
         .ignoresSafeArea(.container, edges: .top)
         .background(MonochromeWindowConfigurator(isTranslucent: isTranslucent))
@@ -172,14 +164,14 @@ struct MainSplitView: View {
             }
         }
         .onKeyPress(.upArrow) {
-            guard !isEditing, !isShowingAddPopover, !isTextInputFirstResponder() else {
+            guard !isEditing, !isAddingWord, !isTextInputFirstResponder() else {
                 return .ignored
             }
             moveSelection(delta: -1)
             return .handled
         }
         .onKeyPress(.downArrow) {
-            guard !isEditing, !isShowingAddPopover, !isTextInputFirstResponder() else {
+            guard !isEditing, !isAddingWord, !isTextInputFirstResponder() else {
                 return .ignored
             }
             moveSelection(delta: 1)
@@ -304,7 +296,7 @@ struct MainSplitView: View {
     private var searchBox: some View {
         HStack(spacing: 6) {
             Button {
-                dismissAddWordPopover()
+                dismissAddWordInput()
                 searchFocusID += 1
             } label: {
                 Image(systemName: "magnifyingglass")
@@ -375,10 +367,11 @@ struct MainSplitView: View {
 
     private func bindCommands() {
         commandController.openAddWordPopup = {
-            openAddWordPopover()
+            openAddWordInput()
         }
         commandController.toggleEditing = {
             guard selectedEntry != nil else { return }
+            dismissAddWordInput()
             if isEditing {
                 finishEditing()
             } else {
@@ -386,7 +379,7 @@ struct MainSplitView: View {
             }
         }
         commandController.focusSearch = {
-            dismissAddWordPopover()
+            dismissAddWordInput()
             searchFocusID += 1
         }
         commandController.increaseFontSize = {
@@ -445,29 +438,24 @@ struct MainSplitView: View {
         }
     }
 
-    private func toggleAddWordPopover() {
-        if isShowingAddPopover {
-            dismissAddWordPopover()
-        } else {
-            openAddWordPopover()
+    private func openAddWordInput() {
+        if !isAddingWord {
+            newWordDraft = ""
+            isAddingWord = true
         }
+        addInputFocusID += 1
     }
 
-    private func openAddWordPopover() {
-        newWordDraft = ""
-        isShowingAddPopover = true
-        addPopoverFocusID += 1
-    }
-
-    private func dismissAddWordPopover() {
-        isShowingAddPopover = false
+    private func dismissAddWordInput() {
+        guard isAddingWord || !newWordDraft.isEmpty else { return }
+        isAddingWord = false
         newWordDraft = ""
     }
 
     private func commitNewWord() {
         let trimmed = newWordDraft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            dismissAddWordPopover()
+            dismissAddWordInput()
             return
         }
 
@@ -480,7 +468,7 @@ struct MainSplitView: View {
             searchQuery = ""
         }
 
-        dismissAddWordPopover()
+        dismissAddWordInput()
 
         let normalized = WordEntry.normalize(trimmed)
         let targetEntry: WordEntry

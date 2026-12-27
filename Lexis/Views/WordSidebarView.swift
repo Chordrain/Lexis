@@ -1,27 +1,57 @@
 import SwiftUI
 
-/// Left monochrome word list with the top-right `+` button and single-layer gray selection row.
+/// Left monochrome word list with the top-right `+` button (which morphs in place into a top-bar capsule)
+/// and single-layer gray selection row.
 struct WordSidebarView: View {
     let entries: [WordEntry]
     let selectedWordID: UUID?
     let isTranslucent: Bool
+    let isAddingWord: Bool
+    @Binding var newWordDraft: String
+    let addWordFocusID: Int
     let onSelectWord: (WordEntry) -> Void
     let onTapAddButton: () -> Void
+    let onFocusAddInput: () -> Void
+    let onCommitNewWord: () -> Void
+    let onCancelAddWord: () -> Void
     let onRenameWord: (WordEntry) -> Void
     let onDeleteWord: (WordEntry) -> Void
 
     var body: some View {
         VStack(spacing: 0) {
-            // Top header aligned with macOS window traffic lights on the left and `+` on the right
+            // Top header aligned with macOS window traffic lights on the left and `+` / morphing capsule on the right
             HStack(spacing: 0) {
-                Spacer(minLength: 76)
-                Button(action: onTapAddButton) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 15, weight: .regular))
+                Spacer(minLength: 78)
+
+                ZStack(alignment: .trailing) {
+                    if isAddingWord {
+                        AddWordTopBarCapsule(
+                            draftTerm: $newWordDraft,
+                            isTranslucent: isTranslucent,
+                            focusRequestID: addWordFocusID,
+                            onRequestFocus: onFocusAddInput,
+                            onCommit: onCommitNewWord,
+                            onCancel: onCancelAddWord
+                        )
+                        .transition(
+                            .asymmetric(
+                                insertion: .scale(scale: 0.82, anchor: .trailing).combined(with: .opacity),
+                                removal: .scale(scale: 0.86, anchor: .trailing).combined(with: .opacity)
+                            )
+                        )
+                    } else {
+                        Button(action: onTapAddButton) {
+                            Image(systemName: "plus")
+                                .font(.system(size: 15, weight: .regular))
+                        }
+                        .buttonStyle(EmbeddedTextButtonStyle(horizontalPadding: 7, verticalPadding: 5))
+                        .focusEffectDisabled()
+                        .padding(.trailing, 2)
+                        .transition(.opacity)
+                    }
                 }
-                .buttonStyle(EmbeddedTextButtonStyle(horizontalPadding: 7, verticalPadding: 5))
-                .focusEffectDisabled()
-                .padding(.trailing, 12)
+                .animation(.spring(response: 0.22, dampingFraction: 0.88), value: isAddingWord)
+                .padding(.trailing, 10)
             }
             .frame(height: MonochromeTheme.topBarHeight)
 

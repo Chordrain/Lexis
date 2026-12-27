@@ -1,111 +1,150 @@
+import AppKit
 import SwiftUI
 
-/// Single-layer gray speech-bubble popup anchored directly under the sidebar's `+` button.
-/// Zero inner input border, zero white background, zero placeholder text — only a blinking dark cursor.
-struct AddWordPopoverView: View {
+/// Top-bar morphing capsule input that expands leftward in place from the sidebar's `+` button,
+/// visually mirroring the right toolbar's `Search` capsule in height, corner radius, and translucent tint.
+struct AddWordTopBarCapsule: View {
     @Binding var draftTerm: String
+    var isTranslucent: Bool
     var focusRequestID: Int
+    var onRequestFocus: () -> Void
     var onCommit: () -> Void
     var onCancel: () -> Void
 
-    static let popupWidth: CGFloat = 198
-    static let arrowHeight: CGFloat = 8
-    static let bodyHeight: CGFloat = 40
+    static let capsuleWidth: CGFloat = 142
+    static let capsuleHeight: CGFloat = 28
+
+    @State private var isCloseHovered = false
 
     var body: some View {
-        ZStack(alignment: .top) {
-            SingleLayerPopoverShape(
-                cornerRadius: 10,
-                arrowWidth: 14,
-                arrowHeight: Self.arrowHeight,
-                arrowCenterFromTrailing: 17
-            )
-            .fill(MonochromeTheme.popoverBackground)
-            .overlay(
-                SingleLayerPopoverShape(
-                    cornerRadius: 10,
-                    arrowWidth: 14,
-                    arrowHeight: Self.arrowHeight,
-                    arrowCenterFromTrailing: 17
-                )
-                .stroke(MonochromeTheme.popoverBorder, lineWidth: 1)
-            )
-            .shadow(color: Color.black.opacity(0.10), radius: 8, x: 0, y: 3)
+        HStack(spacing: 5) {
+            Button(action: onRequestFocus) {
+                Image(systemName: "plus")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(MonochromeTheme.secondaryText)
+                    .padding(.leading, 9)
+                    .frame(maxHeight: .infinity)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .focusEffectDisabled()
+            .accessibilityHidden(true)
 
             MonochromeSingleLineField(
                 text: $draftTerm,
-                font: NSFont.systemFont(ofSize: 15, weight: .regular),
+                font: NSFont.systemFont(ofSize: 13, weight: .regular),
                 textColor: MonochromeTheme.nsPrimaryText,
                 placeholder: "",
                 focusRequestID: focusRequestID,
                 onSubmit: onCommit,
                 onEscape: onCancel
             )
-            .padding(.horizontal, 13)
-            .frame(width: Self.popupWidth, height: Self.bodyHeight)
-            .padding(.top, Self.arrowHeight)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            Button(action: onCancel) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 12.5))
+                    .foregroundStyle(
+                        isCloseHovered
+                            ? MonochromeTheme.primaryText.opacity(0.68)
+                            : MonochromeTheme.secondaryText.opacity(0.82)
+                    )
+                    .padding(.trailing, 8)
+                    .frame(maxHeight: .infinity)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .focusEffectDisabled()
+            .onHover { hovering in
+                isCloseHovered = hovering
+            }
+            .accessibilityLabel("Cancel")
         }
-        .frame(width: Self.popupWidth, height: Self.bodyHeight + Self.arrowHeight)
+        .frame(width: Self.capsuleWidth, height: Self.capsuleHeight)
+        .background(
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(
+                    isTranslucent
+                        ? MonochromeTheme.translucentSidebarCapsuleBackground
+                        : MonochromeTheme.sidebarCapsuleBackground
+                )
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .strokeBorder(
+                    isTranslucent ? Color.white.opacity(0.22) : Color.black.opacity(0.04),
+                    lineWidth: 0.5
+                )
+        )
+        .background(
+            OutsideClickDismissMonitor(onOutsideClick: onCancel)
+        )
         .focusEffectDisabled()
     }
 }
 
-/// Speech-bubble shape with an upward pointer triangle on the top-trailing edge pointing to `+`.
-private struct SingleLayerPopoverShape: Shape {
-    let cornerRadius: CGFloat
-    let arrowWidth: CGFloat
-    let arrowHeight: CGFloat
-    let arrowCenterFromTrailing: CGFloat
+/// Non-consuming window-scoped click monitor that dismisses the top-bar add capsule
+/// whenever the user clicks outside its bounds in the same window (preserving app-switch focus & single-click actions).
+private struct OutsideClickDismissMonitor: NSViewRepresentable {
+    var onOutsideClick: () -> Void
 
-    func path(in rect: CGRect) -> Path {
-        let bodyTop = rect.minY + arrowHeight
-        let r = min(cornerRadius, (rect.height - arrowHeight) / 2)
-        let arrowCenterX = max(
-            rect.minX + r + arrowWidth / 2 + 2,
-            min(rect.maxX - r - arrowWidth / 2 - 2, rect.maxX - arrowCenterFromTrailing)
-        )
-        let arrowLeftX = arrowCenterX - arrowWidth / 2
-        let arrowRightX = arrowCenterX + arrowWidth / 2
+    func makeNSView(context: Context) -> MonitorNSView {
+        let view = MonitorNSView()
+        view.onOutsideClick = onOutsideClick
+        return view
+    }
 
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX + r, y: bodyTop))
-        path.addLine(to: CGPoint(x: arrowLeftX, y: bodyTop))
-        path.addLine(to: CGPoint(x: arrowCenterX, y: rect.minY))
-        path.addLine(to: CGPoint(x: arrowRightX, y: bodyTop))
-        path.addLine(to: CGPoint(x: rect.maxX - r, y: bodyTop))
+    func updateNSView(_ nsView: MonitorNSView, context: Context) {
+        nsView.onOutsideClick = onOutsideClick
+    }
 
-        path.addArc(
-            center: CGPoint(x: rect.maxX - r, y: bodyTop + r),
-            radius: r,
-            startAngle: .degrees(-90),
-            endAngle: .degrees(0),
-            clockwise: false
-        )
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - r))
-        path.addArc(
-            center: CGPoint(x: rect.maxX - r, y: rect.maxY - r),
-            radius: r,
-            startAngle: .degrees(0),
-            endAngle: .degrees(90),
-            clockwise: false
-        )
-        path.addLine(to: CGPoint(x: rect.minX + r, y: rect.maxY))
-        path.addArc(
-            center: CGPoint(x: rect.minX + r, y: rect.maxY - r),
-            radius: r,
-            startAngle: .degrees(90),
-            endAngle: .degrees(180),
-            clockwise: false
-        )
-        path.addLine(to: CGPoint(x: rect.minX, y: bodyTop + r))
-        path.addArc(
-            center: CGPoint(x: rect.minX + r, y: bodyTop + r),
-            radius: r,
-            startAngle: .degrees(180),
-            endAngle: .degrees(270),
-            clockwise: false
-        )
-        path.closeSubpath()
-        return path
+    final class MonitorNSView: NSView {
+        var onOutsideClick: (() -> Void)?
+        private var eventMonitor: Any?
+
+        override func hitTest(_ point: NSPoint) -> NSView? {
+            nil
+        }
+
+        override func viewWillMove(toWindow newWindow: NSWindow?) {
+            if newWindow == nil {
+                teardownMonitor()
+            }
+            super.viewWillMove(toWindow: newWindow)
+        }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if window == nil {
+                teardownMonitor()
+                return
+            }
+            DispatchQueue.main.async { [weak self] in
+                self?.installMonitorIfNeeded()
+            }
+        }
+
+        private func installMonitorIfNeeded() {
+            guard eventMonitor == nil, window != nil else { return }
+            eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] event in
+                guard let self,
+                      let hostWindow = self.window,
+                      event.window === hostWindow else {
+                    return event
+                }
+                let localPoint = self.convert(event.locationInWindow, from: nil)
+                if !self.bounds.insetBy(dx: -2, dy: -2).contains(localPoint) {
+                    self.onOutsideClick?()
+                }
+                return event
+            }
+        }
+
+        private func teardownMonitor() {
+            if let eventMonitor {
+                NSEvent.removeMonitor(eventMonitor)
+                self.eventMonitor = nil
+            }
+        }
     }
 }
