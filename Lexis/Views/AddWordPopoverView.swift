@@ -62,19 +62,13 @@ struct AddWordTopBarCapsule: View {
         }
         .frame(width: Self.capsuleWidth, height: Self.capsuleHeight)
         .background(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .fill(
-                    isTranslucent
-                        ? MonochromeTheme.translucentSidebarCapsuleBackground
-                        : MonochromeTheme.sidebarCapsuleBackground
-                )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .strokeBorder(
-                    isTranslucent ? Color.white.opacity(0.22) : Color.black.opacity(0.04),
-                    lineWidth: 0.5
-                )
+            RecessedInputCapsuleBackground(
+                cornerRadius: 7,
+                fillColor: isTranslucent
+                    ? MonochromeTheme.translucentSidebarCapsuleBackground
+                    : MonochromeTheme.sidebarCapsuleBackground,
+                isTranslucent: isTranslucent
+            )
         )
         .background(
             OutsideClickDismissMonitor(onOutsideClick: onCancel)

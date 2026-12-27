@@ -17,6 +17,8 @@ enum MonochromeTheme {
     static let searchBackground = Color(white: 0.918)     // #EAEAEA - invariant on focus/input
     static let sidebarCapsuleBackground = Color(white: 0.843) // #D7D7D7 - matches search delta on 0.91 sidebar
     static let translucentSidebarCapsuleBackground = Color(white: 0.0, opacity: 0.075)
+    static let translucentWindowInnerRim = Color(white: 1.0, opacity: 0.45)
+    static let windowCornerRadius: CGFloat = 12.0
 
     // MARK: - Typography Colors (Strictly R = G = B)
     static let primaryText = Color(white: 0.08)
@@ -70,6 +72,48 @@ enum MonochromeTheme {
 
     static func bodyNSFont(for baseSize: CGFloat) -> NSFont {
         NSFont.systemFont(ofSize: baseSize, weight: .regular)
+    }
+}
+
+/// Crescent shape representing only the `0.5pt` upward-facing bottom outer lip below a rounded rectangle,
+/// avoiding any white bleed behind translucent dark capsule fills.
+private struct BottomOuterLipShape: Shape {
+    let cornerRadius: CGFloat
+    var offsetY: CGFloat = 0.5
+
+    func path(in rect: CGRect) -> Path {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        let base = shape.path(in: rect).cgPath
+        let shifted = shape.path(in: rect.offsetBy(dx: 0, dy: offsetY)).cgPath
+        return Path(shifted.subtracting(base))
+    }
+}
+
+/// Shared recessed groove background for top-bar input capsules (Add-Word capsule & Search box),
+/// combining a `0.5pt` top inner shade with a `0.5pt` bottom outer specular lip for subtle physical depth.
+struct RecessedInputCapsuleBackground: View {
+    var cornerRadius: CGFloat = 7
+    var fillColor: Color
+    var isTranslucent: Bool
+
+    var body: some View {
+        ZStack {
+            BottomOuterLipShape(cornerRadius: cornerRadius, offsetY: 0.5)
+                .fill(Color(white: 1.0, opacity: isTranslucent ? 0.32 : 0.65))
+
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(
+                    fillColor.shadow(
+                        .inner(
+                            color: Color(white: 0.0, opacity: isTranslucent ? 0.065 : 0.05),
+                            radius: 0.75,
+                            x: 0,
+                            y: 0.5
+                        )
+                    )
+                )
+        }
+        .allowsHitTesting(false)
     }
 }
 
@@ -151,15 +195,18 @@ struct FrostedGlassView: NSViewRepresentable {
 /// Configures the hosting NSWindow to remain strictly Aqua (light monochrome) with a unified hidden titlebar.
 struct MonochromeWindowConfigurator: NSViewRepresentable {
     var isTranslucent: Bool = true
+    var onFullScreenChange: ((Bool) -> Void)? = nil
 
     func makeNSView(context: Context) -> NSView {
         let view = WindowObserverView()
         view.isTranslucent = isTranslucent
+        view.onFullScreenChange = onFullScreenChange
         return view
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {
         guard let observerView = nsView as? WindowObserverView else { return }
+        observerView.onFullScreenChange = onFullScreenChange
         if observerView.isTranslucent != isTranslucent {
             observerView.isTranslucent = isTranslucent
             observerView.applyTranslucency()
@@ -168,6 +215,8 @@ struct MonochromeWindowConfigurator: NSViewRepresentable {
 
     private final class WindowObserverView: NSView {
         var isTranslucent: Bool = true
+        var onFullScreenChange: ((Bool) -> Void)?
+        private var lastReportedFullScreen: Bool?
 
         override func viewWillMove(toWindow newWindow: NSWindow?) {
             if let oldWindow = window {
@@ -185,6 +234,7 @@ struct MonochromeWindowConfigurator: NSViewRepresentable {
                 NSWindow.didResizeNotification,
                 NSWindow.didEndLiveResizeNotification,
                 NSWindow.didBecomeKeyNotification,
+                NSWindow.didEnterFullScreenNotification,
                 NSWindow.didExitFullScreenNotification
             ]
             for name in notifications {
@@ -204,6 +254,7 @@ struct MonochromeWindowConfigurator: NSViewRepresentable {
 
         @objc private func handleWindowChange(_ notification: Notification) {
             if let window {
+                reportFullScreenIfNeeded(for: window)
                 layoutTrafficLights(in: window)
             }
         }
@@ -230,7 +281,17 @@ struct MonochromeWindowConfigurator: NSViewRepresentable {
             window.titlebarAppearsTransparent = true
             window.styleMask.insert(.fullSizeContentView)
             window.isMovableByWindowBackground = false
+            reportFullScreenIfNeeded(for: window)
             layoutTrafficLights(in: window)
+        }
+
+        private func reportFullScreenIfNeeded(for window: NSWindow) {
+            let fullScreen = window.styleMask.contains(.fullScreen)
+            guard lastReportedFullScreen != fullScreen else { return }
+            lastReportedFullScreen = fullScreen
+            DispatchQueue.main.async { [weak self] in
+                self?.onFullScreenChange?(fullScreen)
+            }
         }
 
         private func layoutTrafficLights(in window: NSWindow) {

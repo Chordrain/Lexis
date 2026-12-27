@@ -31,6 +31,7 @@ struct MainSplitView: View {
     @State private var history = NavigationHistory()
     @State private var selectedWordID: UUID?
     @State private var isEditing = false
+    @State private var isWindowFullScreen = false
 
     // Top-bar morphing add-word capsule state
     @State private var isAddingWord = false
@@ -136,7 +137,22 @@ struct MainSplitView: View {
             }
         }
         .ignoresSafeArea(.container, edges: .top)
-        .background(MonochromeWindowConfigurator(isTranslucent: isTranslucent))
+        .overlay {
+            if isTranslucent && !isWindowFullScreen {
+                RoundedRectangle(cornerRadius: MonochromeTheme.windowCornerRadius, style: .circular)
+                    .strokeBorder(MonochromeTheme.translucentWindowInnerRim, lineWidth: 1.0)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+            }
+        }
+        .background(
+            MonochromeWindowConfigurator(
+                isTranslucent: isTranslucent,
+                onFullScreenChange: { fullScreen in
+                    isWindowFullScreen = fullScreen
+                }
+            )
+        )
         .background(
             Button("") {
                 increaseFontSize()
@@ -357,8 +373,11 @@ struct MainSplitView: View {
         .padding(.trailing, 9)
         .frame(width: 196, height: 28)
         .background(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .fill(isTranslucent ? Color(white: 0.0, opacity: 0.065) : MonochromeTheme.searchBackground)
+            RecessedInputCapsuleBackground(
+                cornerRadius: 7,
+                fillColor: isTranslucent ? Color(white: 0.0, opacity: 0.065) : MonochromeTheme.searchBackground,
+                isTranslucent: isTranslucent
+            )
         )
         .focusEffectDisabled()
     }
