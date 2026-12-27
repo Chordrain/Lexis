@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A10000010000000000000001 /* MyDictionaryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000001 /* MyDictionaryApp.swift */; };
+		A10000010000000000000001 /* LexisApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000001 /* LexisApp.swift */; };
 		A10000020000000000000001 /* MonochromeTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000020000000000000001 /* MonochromeTheme.swift */; };
 		A10000030000000000000001 /* WordEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000030000000000000001 /* WordEntry.swift */; };
 		A10000040000000000000001 /* MarkdownAST.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000040000000000000001 /* MarkdownAST.swift */; };
@@ -38,8 +38,8 @@
 
 /* Begin PBXFileReference section */
 		F00000010000000000000001 /* Lexis.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Lexis.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		F00000020000000000000001 /* MyDictionaryTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MyDictionaryTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		F10000010000000000000001 /* MyDictionaryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyDictionaryApp.swift; sourceTree = "<group>"; };
+		F00000020000000000000001 /* LexisTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LexisTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F10000010000000000000001 /* LexisApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexisApp.swift; sourceTree = "<group>"; };
 		F10000020000000000000001 /* MonochromeTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonochromeTheme.swift; sourceTree = "<group>"; };
 		F10000030000000000000001 /* WordEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordEntry.swift; sourceTree = "<group>"; };
 		F10000040000000000000001 /* MarkdownAST.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownAST.swift; sourceTree = "<group>"; };
@@ -81,8 +81,8 @@
 		G00000010000000000000001 = {
 			isa = PBXGroup;
 			children = (
-				G10000010000000000000001 /* MyDictionary */,
-				G20000010000000000000001 /* MyDictionaryTests */,
+				G10000010000000000000001 /* Lexis */,
+				G20000010000000000000001 /* LexisTests */,
 				G00000020000000000000001 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -90,13 +90,13 @@
 		G00000020000000000000001 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				F00000010000000000000001 /* MyDictionary.app */,
-				F00000020000000000000001 /* MyDictionaryTests.xctest */,
+				F00000010000000000000001 /* Lexis.app */,
+				F00000020000000000000001 /* LexisTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		G10000010000000000000001 /* MyDictionary */ = {
+		G10000010000000000000001 /* Lexis */ = {
 			isa = PBXGroup;
 			children = (
 				G10000020000000000000001 /* App */,
@@ -106,13 +106,13 @@
 				G10000060000000000000001 /* Utilities */,
 				F100000F0000000000000001 /* Assets.xcassets */,
 			);
-			path = MyDictionary;
+			path = Lexis;
 			sourceTree = "<group>";
 		};
 		G10000020000000000000001 /* App */ = {
 			isa = PBXGroup;
 			children = (
-				F10000010000000000000001 /* MyDictionaryApp.swift */,
+				F10000010000000000000001 /* LexisApp.swift */,
 				F10000020000000000000001 /* MonochromeTheme.swift */,
 			);
 			path = App;
@@ -160,21 +160,21 @@
 			path = Utilities;
 			sourceTree = "<group>";
 		};
-		G20000010000000000000001 /* MyDictionaryTests */ = {
+		G20000010000000000000001 /* LexisTests */ = {
 			isa = PBXGroup;
 			children = (
 				F20000010000000000000001 /* RestrictedMarkdownParserTests.swift */,
 				F20000020000000000000001 /* WordSearchRankingTests.swift */,
 			);
-			path = MyDictionaryTests;
+			path = LexisTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		T10000010000000000000001 /* MyDictionary */ = {
+		T10000010000000000000001 /* Lexis */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = C10000010000000000000001 /* Build configuration list for PBXNativeTarget "MyDictionary" */;
+			buildConfigurationList = C10000010000000000000001 /* Build configuration list for PBXNativeTarget "Lexis" */;
 			buildPhases = (
 				S10000010000000000000001 /* Sources */,
 				B10000010000000000000001 /* Frameworks */,
@@ -184,14 +184,14 @@
 			);
 			dependencies = (
 			);
-			name = MyDictionary;
-			productName = MyDictionary;
-			productReference = F00000010000000000000001 /* MyDictionary.app */;
+			name = Lexis;
+			productName = Lexis;
+			productReference = F00000010000000000000001 /* Lexis.app */;
 			productType = "com.apple.product-type.application";
 		};
-		T20000010000000000000001 /* MyDictionaryTests */ = {
+		T20000010000000000000001 /* LexisTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = C20000010000000000000001 /* Build configuration list for PBXNativeTarget "MyDictionaryTests" */;
+			buildConfigurationList = C20000010000000000000001 /* Build configuration list for PBXNativeTarget "LexisTests" */;
 			buildPhases = (
 				S20000010000000000000001 /* Sources */,
 				B20000010000000000000001 /* Frameworks */,
@@ -200,9 +200,9 @@
 			);
 			dependencies = (
 			);
-			name = MyDictionaryTests;
-			productName = MyDictionaryTests;
-			productReference = F00000020000000000000001 /* MyDictionaryTests.xctest */;
+			name = LexisTests;
+			productName = LexisTests;
+			productReference = F00000020000000000000001 /* LexisTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
@@ -215,7 +215,7 @@
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
 			};
-			buildConfigurationList = C00000010000000000000001 /* Build configuration list for PBXProject "MyDictionary" */;
+			buildConfigurationList = C00000010000000000000001 /* Build configuration list for PBXProject "Lexis" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -228,8 +228,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				T10000010000000000000001 /* MyDictionary */,
-				T20000010000000000000001 /* MyDictionaryTests */,
+				T10000010000000000000001 /* Lexis */,
+				T20000010000000000000001 /* LexisTests */,
 			);
 		};
 /* End PBXProject section */
@@ -250,7 +250,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A10000010000000000000001 /* MyDictionaryApp.swift in Sources */,
+				A10000010000000000000001 /* LexisApp.swift in Sources */,
 				A10000020000000000000001 /* MonochromeTheme.swift in Sources */,
 				A10000030000000000000001 /* WordEntry.swift in Sources */,
 				A10000040000000000000001 /* MarkdownAST.swift in Sources */,
@@ -351,7 +351,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.local.MyDictionary;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chordrain.Lexis;
 				PRODUCT_NAME = Lexis;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
@@ -375,7 +375,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.local.MyDictionary;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chordrain.Lexis;
 				PRODUCT_NAME = Lexis;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
@@ -392,7 +392,7 @@
 					"@loader_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.local.MyDictionaryTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chordrain.LexisTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Debug;
@@ -408,7 +408,7 @@
 					"@loader_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.local.MyDictionaryTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chordrain.LexisTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Release;
@@ -416,7 +416,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		C00000010000000000000001 /* Build configuration list for PBXProject "MyDictionary" */ = {
+		C00000010000000000000001 /* Build configuration list for PBXProject "Lexis" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				K00000010000000000000001 /* Debug */,
@@ -425,7 +425,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		C10000010000000000000001 /* Build configuration list for PBXNativeTarget "MyDictionary" */ = {
+		C10000010000000000000001 /* Build configuration list for PBXNativeTarget "Lexis" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				K10000010000000000000001 /* Debug */,
@@ -434,7 +434,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		C20000010000000000000001 /* Build configuration list for PBXNativeTarget "MyDictionaryTests" */ = {
+		C20000010000000000000001 /* Build configuration list for PBXNativeTarget "LexisTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				K20000010000000000000001 /* Debug */,

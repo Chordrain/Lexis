@@ -61,13 +61,13 @@
 ```bash
 git clone https://github.com/Chordrain/Lexis.git
 cd Lexis
-open MyDictionary.xcodeproj
+open Lexis.xcodeproj
 ```
 
 或使用命令行直接构建：
 
 ```bash
-xcodebuild -project MyDictionary.xcodeproj -scheme MyDictionary -configuration Release build
+xcodebuild -project Lexis.xcodeproj -scheme Lexis -configuration Release build
 ```
 
 ## 开源协议

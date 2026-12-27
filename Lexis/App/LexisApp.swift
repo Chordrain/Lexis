@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 @main
-struct MyDictionaryApp: App {
+struct LexisApp: App {
     @State private var commandController = AppCommandController()
     @AppStorage("isTranslucent") private var isTranslucent = true
 

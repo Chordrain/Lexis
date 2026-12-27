@@ -61,13 +61,13 @@ Requires **macOS 14.0 (Sonoma)** or later and **Xcode 16.0** or later.
 ```bash
 git clone https://github.com/Chordrain/Lexis.git
 cd Lexis
-open MyDictionary.xcodeproj
+open Lexis.xcodeproj
 ```
 
 Or build directly from the command line:
 
 ```bash
-xcodebuild -project MyDictionary.xcodeproj -scheme MyDictionary -configuration Release build
+xcodebuild -project Lexis.xcodeproj -scheme Lexis -configuration Release build
 ```
 
 ## License

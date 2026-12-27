@@ -16,8 +16,8 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "T10000010000000000000001"
                BuildableName = "Lexis.app"
-               BlueprintName = "MyDictionary"
-               ReferencedContainer = "container:MyDictionary.xcodeproj">
+               BlueprintName = "Lexis"
+               ReferencedContainer = "container:Lexis.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -29,9 +29,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "T20000010000000000000001"
-               BuildableName = "MyDictionaryTests.xctest"
-               BlueprintName = "MyDictionaryTests"
-               ReferencedContainer = "container:MyDictionary.xcodeproj">
+               BuildableName = "LexisTests.xctest"
+               BlueprintName = "LexisTests"
+               ReferencedContainer = "container:Lexis.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -48,9 +48,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "T20000010000000000000001"
-               BuildableName = "MyDictionaryTests.xctest"
-               BlueprintName = "MyDictionaryTests"
-               ReferencedContainer = "container:MyDictionary.xcodeproj">
+               BuildableName = "LexisTests.xctest"
+               BlueprintName = "LexisTests"
+               ReferencedContainer = "container:Lexis.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -71,8 +71,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "T10000010000000000000001"
             BuildableName = "Lexis.app"
-            BlueprintName = "MyDictionary"
-            ReferencedContainer = "container:MyDictionary.xcodeproj">
+            BlueprintName = "Lexis"
+            ReferencedContainer = "container:Lexis.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -88,8 +88,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "T10000010000000000000001"
             BuildableName = "Lexis.app"
-            BlueprintName = "MyDictionary"
-            ReferencedContainer = "container:MyDictionary.xcodeproj">
+            BlueprintName = "Lexis"
+            ReferencedContainer = "container:Lexis.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>
