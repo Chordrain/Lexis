@@ -1,0 +1,449 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000010000000000000001 /* MyDictionaryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000001 /* MyDictionaryApp.swift */; };
+		A10000020000000000000001 /* MonochromeTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000020000000000000001 /* MonochromeTheme.swift */; };
+		A10000030000000000000001 /* WordEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000030000000000000001 /* WordEntry.swift */; };
+		A10000040000000000000001 /* MarkdownAST.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000040000000000000001 /* MarkdownAST.swift */; };
+		A10000050000000000000001 /* RestrictedMarkdownParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000050000000000000001 /* RestrictedMarkdownParser.swift */; };
+		A10000060000000000000001 /* RestrictedMarkdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000060000000000000001 /* RestrictedMarkdownView.swift */; };
+		A10000070000000000000001 /* MonochromeTextControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000070000000000000001 /* MonochromeTextControls.swift */; };
+		A10000080000000000000001 /* AddWordPopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000080000000000000001 /* AddWordPopoverView.swift */; };
+		A10000090000000000000001 /* WordSidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000090000000000000001 /* WordSidebarView.swift */; };
+		A100000A0000000000000001 /* WordEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000A0000000000000001 /* WordEditorView.swift */; };
+		A100000B0000000000000001 /* WordDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000B0000000000000001 /* WordDetailView.swift */; };
+		A100000C0000000000000001 /* MainSplitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000C0000000000000001 /* MainSplitView.swift */; };
+		A100000D0000000000000001 /* WordSearchRanker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000D0000000000000001 /* WordSearchRanker.swift */; };
+		A100000E0000000000000001 /* NavigationHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000E0000000000000001 /* NavigationHistory.swift */; };
+		A10000100000000000000001 /* AppIconManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000100000000000000001 /* AppIconManager.swift */; };
+		A10000110000000000000001 /* LexisSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000110000000000000001 /* LexisSettingsView.swift */; };
+		A100000F0000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F100000F0000000000000001 /* Assets.xcassets */; };
+		A20000010000000000000001 /* WordEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000030000000000000001 /* WordEntry.swift */; };
+		A20000020000000000000001 /* MarkdownAST.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000040000000000000001 /* MarkdownAST.swift */; };
+		A20000030000000000000001 /* RestrictedMarkdownParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000050000000000000001 /* RestrictedMarkdownParser.swift */; };
+		A20000040000000000000001 /* WordSearchRanker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000D0000000000000001 /* WordSearchRanker.swift */; };
+		A20000050000000000000001 /* NavigationHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000E0000000000000001 /* NavigationHistory.swift */; };
+		A20000100000000000000001 /* AppIconManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000100000000000000001 /* AppIconManager.swift */; };
+		A20000060000000000000001 /* RestrictedMarkdownParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000010000000000000001 /* RestrictedMarkdownParserTests.swift */; };
+		A20000070000000000000001 /* WordSearchRankingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000020000000000000001 /* WordSearchRankingTests.swift */; };
+		A20000080000000000000001 /* MonochromeTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000020000000000000001 /* MonochromeTheme.swift */; };
+		A20000090000000000000001 /* MonochromeTextControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000070000000000000001 /* MonochromeTextControls.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		F00000010000000000000001 /* Lexis.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Lexis.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F00000020000000000000001 /* MyDictionaryTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MyDictionaryTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F10000010000000000000001 /* MyDictionaryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyDictionaryApp.swift; sourceTree = "<group>"; };
+		F10000020000000000000001 /* MonochromeTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonochromeTheme.swift; sourceTree = "<group>"; };
+		F10000030000000000000001 /* WordEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordEntry.swift; sourceTree = "<group>"; };
+		F10000040000000000000001 /* MarkdownAST.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownAST.swift; sourceTree = "<group>"; };
+		F10000050000000000000001 /* RestrictedMarkdownParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestrictedMarkdownParser.swift; sourceTree = "<group>"; };
+		F10000060000000000000001 /* RestrictedMarkdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestrictedMarkdownView.swift; sourceTree = "<group>"; };
+		F10000070000000000000001 /* MonochromeTextControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonochromeTextControls.swift; sourceTree = "<group>"; };
+		F10000080000000000000001 /* AddWordPopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddWordPopoverView.swift; sourceTree = "<group>"; };
+		F10000090000000000000001 /* WordSidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordSidebarView.swift; sourceTree = "<group>"; };
+		F100000A0000000000000001 /* WordEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordEditorView.swift; sourceTree = "<group>"; };
+		F100000B0000000000000001 /* WordDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordDetailView.swift; sourceTree = "<group>"; };
+		F100000C0000000000000001 /* MainSplitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainSplitView.swift; sourceTree = "<group>"; };
+		F100000D0000000000000001 /* WordSearchRanker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordSearchRanker.swift; sourceTree = "<group>"; };
+		F100000E0000000000000001 /* NavigationHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationHistory.swift; sourceTree = "<group>"; };
+		F10000100000000000000001 /* AppIconManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconManager.swift; sourceTree = "<group>"; };
+		F10000110000000000000001 /* LexisSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LexisSettingsView.swift; sourceTree = "<group>"; };
+		F100000F0000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F20000010000000000000001 /* RestrictedMarkdownParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestrictedMarkdownParserTests.swift; sourceTree = "<group>"; };
+		F20000020000000000000001 /* WordSearchRankingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordSearchRankingTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B10000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B20000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		G00000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				G10000010000000000000001 /* MyDictionary */,
+				G20000010000000000000001 /* MyDictionaryTests */,
+				G00000020000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G00000020000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F00000010000000000000001 /* MyDictionary.app */,
+				F00000020000000000000001 /* MyDictionaryTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		G10000010000000000000001 /* MyDictionary */ = {
+			isa = PBXGroup;
+			children = (
+				G10000020000000000000001 /* App */,
+				G10000030000000000000001 /* Models */,
+				G10000040000000000000001 /* Markdown */,
+				G10000050000000000000001 /* Views */,
+				G10000060000000000000001 /* Utilities */,
+				F100000F0000000000000001 /* Assets.xcassets */,
+			);
+			path = MyDictionary;
+			sourceTree = "<group>";
+		};
+		G10000020000000000000001 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000001 /* MyDictionaryApp.swift */,
+				F10000020000000000000001 /* MonochromeTheme.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		G10000030000000000000001 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				F10000030000000000000001 /* WordEntry.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		G10000040000000000000001 /* Markdown */ = {
+			isa = PBXGroup;
+			children = (
+				F10000040000000000000001 /* MarkdownAST.swift */,
+				F10000050000000000000001 /* RestrictedMarkdownParser.swift */,
+				F10000060000000000000001 /* RestrictedMarkdownView.swift */,
+			);
+			path = Markdown;
+			sourceTree = "<group>";
+		};
+		G10000050000000000000001 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				F100000C0000000000000001 /* MainSplitView.swift */,
+				F10000090000000000000001 /* WordSidebarView.swift */,
+				F10000080000000000000001 /* AddWordPopoverView.swift */,
+				F100000B0000000000000001 /* WordDetailView.swift */,
+				F100000A0000000000000001 /* WordEditorView.swift */,
+				F10000110000000000000001 /* LexisSettingsView.swift */,
+				F10000070000000000000001 /* MonochromeTextControls.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		G10000060000000000000001 /* Utilities */ = {
+			isa = PBXGroup;
+			children = (
+				F100000E0000000000000001 /* NavigationHistory.swift */,
+				F100000D0000000000000001 /* WordSearchRanker.swift */,
+				F10000100000000000000001 /* AppIconManager.swift */,
+			);
+			path = Utilities;
+			sourceTree = "<group>";
+		};
+		G20000010000000000000001 /* MyDictionaryTests */ = {
+			isa = PBXGroup;
+			children = (
+				F20000010000000000000001 /* RestrictedMarkdownParserTests.swift */,
+				F20000020000000000000001 /* WordSearchRankingTests.swift */,
+			);
+			path = MyDictionaryTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		T10000010000000000000001 /* MyDictionary */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C10000010000000000000001 /* Build configuration list for PBXNativeTarget "MyDictionary" */;
+			buildPhases = (
+				S10000010000000000000001 /* Sources */,
+				B10000010000000000000001 /* Frameworks */,
+				R10000010000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MyDictionary;
+			productName = MyDictionary;
+			productReference = F00000010000000000000001 /* MyDictionary.app */;
+			productType = "com.apple.product-type.application";
+		};
+		T20000010000000000000001 /* MyDictionaryTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C20000010000000000000001 /* Build configuration list for PBXNativeTarget "MyDictionaryTests" */;
+			buildPhases = (
+				S20000010000000000000001 /* Sources */,
+				B20000010000000000000001 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MyDictionaryTests;
+			productName = MyDictionaryTests;
+			productReference = F00000020000000000000001 /* MyDictionaryTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		P00000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = C00000010000000000000001 /* Build configuration list for PBXProject "MyDictionary" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = G00000010000000000000001;
+			productRefGroup = G00000020000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				T10000010000000000000001 /* MyDictionary */,
+				T20000010000000000000001 /* MyDictionaryTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		R10000010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A100000F0000000000000001 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		S10000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001 /* MyDictionaryApp.swift in Sources */,
+				A10000020000000000000001 /* MonochromeTheme.swift in Sources */,
+				A10000030000000000000001 /* WordEntry.swift in Sources */,
+				A10000040000000000000001 /* MarkdownAST.swift in Sources */,
+				A10000050000000000000001 /* RestrictedMarkdownParser.swift in Sources */,
+				A10000060000000000000001 /* RestrictedMarkdownView.swift in Sources */,
+				A10000070000000000000001 /* MonochromeTextControls.swift in Sources */,
+				A10000080000000000000001 /* AddWordPopoverView.swift in Sources */,
+				A10000090000000000000001 /* WordSidebarView.swift in Sources */,
+				A100000A0000000000000001 /* WordEditorView.swift in Sources */,
+				A100000B0000000000000001 /* WordDetailView.swift in Sources */,
+				A100000C0000000000000001 /* MainSplitView.swift in Sources */,
+				A100000D0000000000000001 /* WordSearchRanker.swift in Sources */,
+				A100000E0000000000000001 /* NavigationHistory.swift in Sources */,
+				A10000100000000000000001 /* AppIconManager.swift in Sources */,
+				A10000110000000000000001 /* LexisSettingsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		S20000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000010000000000000001 /* WordEntry.swift in Sources */,
+				A20000020000000000000001 /* MarkdownAST.swift in Sources */,
+				A20000030000000000000001 /* RestrictedMarkdownParser.swift in Sources */,
+				A20000040000000000000001 /* WordSearchRanker.swift in Sources */,
+				A20000050000000000000001 /* NavigationHistory.swift in Sources */,
+				A20000100000000000000001 /* AppIconManager.swift in Sources */,
+				A20000060000000000000001 /* RestrictedMarkdownParserTests.swift in Sources */,
+				A20000070000000000000001 /* WordSearchRankingTests.swift in Sources */,
+				A20000080000000000000001 /* MonochromeTheme.swift in Sources */,
+				A20000090000000000000001 /* MonochromeTextControls.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		K00000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		K00000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		K10000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Lexis;
+				INFOPLIST_KEY_CFBundleName = Lexis;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.reference";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.MyDictionary;
+				PRODUCT_NAME = Lexis;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		K10000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Lexis;
+				INFOPLIST_KEY_CFBundleName = Lexis;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.reference";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.MyDictionary;
+				PRODUCT_NAME = Lexis;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		K20000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.MyDictionaryTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		K20000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.MyDictionaryTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C00000010000000000000001 /* Build configuration list for PBXProject "MyDictionary" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				K00000010000000000000001 /* Debug */,
+				K00000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C10000010000000000000001 /* Build configuration list for PBXNativeTarget "MyDictionary" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				K10000010000000000000001 /* Debug */,
+				K10000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C20000010000000000000001 /* Build configuration list for PBXNativeTarget "MyDictionaryTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				K20000010000000000000001 /* Debug */,
+				K20000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = P00000010000000000000001 /* Project object */;
+}
