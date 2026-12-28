@@ -48,7 +48,7 @@ struct WordDetailView: View {
                 Text(entry.term)
                     .font(Font(titleFont))
                     .foregroundStyle(MonochromeTheme.primaryText)
-                    .frame(maxWidth: .infinity, minHeight: titleHeight, maxHeight: titleHeight, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: titleHeight, maxHeight: titleHeight, alignment: .topLeading)
 
                 if !entry.noteMarkdown.isEmpty {
                     RestrictedMarkdownView(

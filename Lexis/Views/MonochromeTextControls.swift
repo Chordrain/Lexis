@@ -718,52 +718,98 @@ struct MonochromeMarkdownEditor: NSViewRepresentable {
             defer { isApplyingProgrammatically = false }
 
             lastFontSize = baseFontSize
-            let font = MonochromeTheme.bodyNSFont(for: baseFontSize)
-            let lineSpacing = MonochromeTheme.bodyLineSpacing(for: baseFontSize)
-            textView.targetCursorHeight = MonochromeSingleLineField.lineHeight(for: font)
+            textView.baseFontSize = baseFontSize
 
+            let bodyFont = MonochromeTheme.bodyNSFont(for: baseFontSize)
+            let lineSpacing = MonochromeTheme.bodyLineSpacing(for: baseFontSize)
             let paragraphStyle = NSMutableParagraphStyle()
             paragraphStyle.lineSpacing = lineSpacing
 
-            let attributes: [NSAttributedString.Key: Any] = [
-                .font: font,
-                .foregroundColor: MonochromeTheme.nsBodyText,
-                .paragraphStyle: paragraphStyle
-            ]
-
             let selectedRanges = textView.selectedRanges
             if updateString {
+                textView.font = bodyFont
+                textView.textColor = MonochromeTheme.nsBodyText
+                textView.defaultParagraphStyle = paragraphStyle
                 textView.string = text
+            } else if textView.string.isEmpty {
+                textView.font = bodyFont
+                textView.textColor = MonochromeTheme.nsBodyText
+                textView.defaultParagraphStyle = paragraphStyle
+            } else {
+                textView.defaultParagraphStyle = paragraphStyle
             }
 
-            let fullRange = NSRange(location: 0, length: (textView.string as NSString).length)
-            if fullRange.length > 0 {
-                textView.textStorage?.setAttributes(attributes, range: fullRange)
-            }
-            textView.font = font
-            textView.textColor = MonochromeTheme.nsBodyText
-            textView.defaultParagraphStyle = paragraphStyle
-            textView.typingAttributes = attributes
             textView.insertionPointColor = MonochromeTheme.nsInsertionPoint
             textView.selectedTextAttributes = [
                 .backgroundColor: MonochromeTheme.nsSelectedTextBackground,
                 .foregroundColor: MonochromeTheme.nsPrimaryText
             ]
+            textView.linkTextAttributes = [:]
+
+            if !textView.hasMarkedText(), let textStorage = textView.textStorage {
+                LiveMarkdownStyler.apply(to: textStorage, baseFontSize: baseFontSize)
+            }
 
             if !updateString {
-                textView.selectedRanges = selectedRanges
+                let maxLen = (textView.string as NSString).length
+                let clampedRanges: [NSValue] = selectedRanges.map { value in
+                    let r = value.rangeValue
+                    let loc = min(r.location, maxLen)
+                    let len = min(r.length, maxLen - loc)
+                    return NSValue(range: NSRange(location: loc, length: len))
+                }
+                textView.selectedRanges = clampedRanges
             }
-            textView.normalizeInsertionIndicator()
+
+            textView.onDidUnmarkText = { [weak self, weak textView] in
+                guard let self, let textView else { return }
+                self.restyleLiveMarkdown(in: textView)
+            }
+
+            textView.syncCaretMetricsWithMarkdown()
         }
 
         func focusEditor(_ textView: MonochromeBodyNSTextView) {
             DispatchQueue.main.async {
                 guard let window = textView.window else { return }
+                let scrollView = textView.enclosingScrollView
+                let preservedOrigin = scrollView?.contentView.bounds.origin ?? .zero
+
                 window.makeFirstResponder(textView)
+
                 let end = (textView.string as NSString).length
-                textView.setSelectedRange(NSRange(location: end, length: 0))
-                textView.normalizeInsertionIndicator()
+                if end == 0 {
+                    textView.setSelectedRange(NSRange(location: 0, length: 0))
+                } else if let layoutManager = textView.layoutManager,
+                          let textContainer = textView.textContainer,
+                          let clipView = scrollView?.contentView {
+                    layoutManager.ensureLayout(for: textContainer)
+                    let usedHeight = layoutManager.usedRect(for: textContainer).maxY
+                    let visibleMaxY = preservedOrigin.y + clipView.bounds.height
+                    // Only place caret at EOF when EOF is already within the visible viewport;
+                    // otherwise place caret at top so entering Edit Mode never auto-scrolls the page.
+                    let targetLocation = (usedHeight <= visibleMaxY + 0.5) ? end : 0
+                    textView.setSelectedRange(NSRange(location: targetLocation, length: 0))
+                    if clipView.bounds.origin != preservedOrigin {
+                        clipView.scroll(to: preservedOrigin)
+                        scrollView?.reflectScrolledClipView(clipView)
+                    }
+                } else {
+                    textView.setSelectedRange(NSRange(location: end, length: 0))
+                }
+
+                textView.syncCaretMetricsWithMarkdown()
             }
+        }
+
+        func restyleLiveMarkdown(in textView: MonochromeBodyNSTextView) {
+            guard !isApplyingProgrammatically, !textView.hasMarkedText() else { return }
+            isApplyingProgrammatically = true
+            if let textStorage = textView.textStorage {
+                LiveMarkdownStyler.apply(to: textStorage, baseFontSize: parent.baseFontSize)
+            }
+            textView.syncCaretMetricsWithMarkdown()
+            isApplyingProgrammatically = false
         }
 
         func textDidChange(_ notification: Notification) {
@@ -771,7 +817,11 @@ struct MonochromeMarkdownEditor: NSViewRepresentable {
                   let textView = notification.object as? MonochromeBodyNSTextView else {
                 return
             }
-            textView.normalizeInsertionIndicator()
+            if !textView.hasMarkedText() {
+                restyleLiveMarkdown(in: textView)
+            } else {
+                textView.normalizeInsertionIndicator()
+            }
             if parent.text != textView.string {
                 parent.text = textView.string
             }
@@ -798,6 +848,7 @@ final class MarkdownEditorContainerView: NSView {
         scrollView.hasVerticalScroller = true
         scrollView.hasHorizontalScroller = false
         scrollView.autohidesScrollers = true
+        scrollView.scrollerStyle = .overlay
         scrollView.focusRingType = .none
 
         textView.minSize = NSSize(width: 0, height: 0)
@@ -840,13 +891,118 @@ final class MarkdownEditorContainerView: NSView {
     }
 }
 
+private final class MarkdownExactLayoutDelegate: NSObject, NSLayoutManagerDelegate {
+    func layoutManager(
+        _ layoutManager: NSLayoutManager,
+        shouldSetLineFragmentRect lineFragmentRect: UnsafeMutablePointer<NSRect>,
+        lineFragmentUsedRect: UnsafeMutablePointer<NSRect>,
+        baselineOffset: UnsafeMutablePointer<CGFloat>,
+        in textContainer: NSTextContainer,
+        forGlyphRange glyphRange: NSRange
+    ) -> Bool {
+        guard let storage = layoutManager.textStorage, storage.length > 0 else {
+            return false
+        }
+        let charRange = layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
+        let probeIndex = min(max(0, charRange.location), storage.length - 1)
+        let attrs = storage.attributes(at: probeIndex, effectiveRange: nil)
+
+        guard var exactLineHeight = attrs[LiveMarkdownStyler.lineHeightKey] as? CGFloat else {
+            return false
+        }
+
+        let wrappedGap = (attrs[LiveMarkdownStyler.wrappedLineSpacingKey] as? CGFloat) ?? 0
+        let afterHardLineGap = (attrs[LiveMarkdownStyler.afterHardLineSpacingKey] as? CGFloat) ?? 0
+        var targetBaseline = attrs[LiveMarkdownStyler.baselineOffsetKey] as? CGFloat
+
+        // On pure-italic paragraph fragments (e.g. `*example*`), upright `*` markers must NOT
+        // inflate lineHeight/baseline above Reading Mode's serif-italic line metrics.
+        if let italicLH = attrs[LiveMarkdownStyler.italicLineHeightKey] as? CGFloat,
+           let italicBase = attrs[LiveMarkdownStyler.italicBaselineOffsetKey] as? CGFloat,
+           Self.isPureItalicContentFragment(in: storage, charRange: charRange) {
+            exactLineHeight = italicLH
+            targetBaseline = italicBase
+        }
+
+        if let targetBaseline {
+            baselineOffset.pointee = targetBaseline
+        }
+
+        let nsString = storage.string as NSString
+        let hardLineRange = nsString.lineRange(for: NSRange(location: probeIndex, length: 0))
+        let isFinalFragmentOfHardLine = NSMaxRange(charRange) >= NSMaxRange(hardLineRange)
+
+        let endsWithLineBreak: Bool = {
+            let endIdx = NSMaxRange(charRange)
+            guard endIdx > 0, endIdx <= nsString.length else { return false }
+            let unit = nsString.character(at: endIdx - 1)
+            return unit == 0x0A || unit == 0x0D
+        }()
+
+        let trailingGap: CGFloat
+        if !isFinalFragmentOfHardLine {
+            trailingGap = wrappedGap
+        } else if endsWithLineBreak {
+            trailingGap = afterHardLineGap
+        } else {
+            trailingGap = 0
+        }
+
+        lineFragmentRect.pointee.size.height = exactLineHeight + trailingGap
+        lineFragmentUsedRect.pointee.size.height = exactLineHeight
+        return true
+    }
+
+    private static func isPureItalicContentFragment(
+        in storage: NSTextStorage,
+        charRange: NSRange
+    ) -> Bool {
+        guard charRange.length > 0 else { return false }
+        let nsString = storage.string as NSString
+        var sawVisibleContent = false
+        var allVisibleContentItalic = true
+
+        storage.enumerateAttributes(in: charRange, options: []) { runAttrs, runRange, stop in
+            let role = runAttrs[LiveMarkdownStyler.syntaxRoleKey] as? String
+            if role == LiveMarkdownStyler.SyntaxRole.marker.rawValue ||
+                role == LiveMarkdownStyler.SyntaxRole.linkURL.rawValue {
+                return
+            }
+
+            var hasNonWhitespace = false
+            for idx in runRange.location..<NSMaxRange(runRange) {
+                let unit = nsString.character(at: idx)
+                if unit != 0x20 && unit != 0x09 && unit != 0x0A && unit != 0x0D {
+                    hasNonWhitespace = true
+                    break
+                }
+            }
+            guard hasNonWhitespace else { return }
+
+            sawVisibleContent = true
+            let font = runAttrs[.font] as? NSFont
+            if font?.fontDescriptor.symbolicTraits.contains(.italic) != true {
+                allVisibleContentItalic = false
+                stop.pointee = true
+            }
+        }
+
+        return sawVisibleContent && allVisibleContentItalic
+    }
+}
+
 final class MonochromeBodyNSTextView: NSTextView {
+    var baseFontSize: CGFloat = CGFloat(MonochromeTheme.defaultFontSize)
     var targetCursorHeight: CGFloat = 0
+    var onDidUnmarkText: (() -> Void)?
+    private let exactLayoutDelegate = MarkdownExactLayoutDelegate()
     private var isNormalizingIndicator = false
+    private var isSyncingCaretMetrics = false
 
     override init(frame frameRect: NSRect) {
         let textStorage = NSTextStorage()
         let layoutManager = NSLayoutManager()
+        layoutManager.delegate = exactLayoutDelegate
         textStorage.addLayoutManager(layoutManager)
         let textContainer = NSTextContainer(
             containerSize: NSSize(width: max(4, frameRect.width), height: CGFloat.greatestFiniteMagnitude)
@@ -897,6 +1053,12 @@ final class MonochromeBodyNSTextView: NSTextView {
             .backgroundColor: MonochromeTheme.nsSelectedTextBackground,
             .foregroundColor: MonochromeTheme.nsPrimaryText
         ]
+        linkTextAttributes = [:]
+    }
+
+    override func unmarkText() {
+        super.unmarkText()
+        onDidUnmarkText?()
     }
 
     override func didAddSubview(_ subview: NSView) {
@@ -932,7 +1094,38 @@ final class MonochromeBodyNSTextView: NSTextView {
         affinity: NSSelectionAffinity,
         stillSelecting stillSelectingFlag: Bool
     ) {
+        if let primaryRange = ranges.first?.rangeValue,
+           let textStorage {
+            let metrics = LiveMarkdownStyler.caretMetrics(
+                in: textStorage,
+                selectedRange: primaryRange,
+                baseFontSize: baseFontSize
+            )
+            targetCursorHeight = metrics.cursorHeight
+        }
         super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelectingFlag)
+        syncCaretMetricsWithMarkdown()
+    }
+
+    func syncCaretMetricsWithMarkdown() {
+        guard !isSyncingCaretMetrics else {
+            normalizeInsertionIndicator()
+            return
+        }
+        isSyncingCaretMetrics = true
+        defer { isSyncingCaretMetrics = false }
+
+        if let textStorage {
+            let metrics = LiveMarkdownStyler.caretMetrics(
+                in: textStorage,
+                selectedRange: selectedRange(),
+                baseFontSize: baseFontSize
+            )
+            targetCursorHeight = metrics.cursorHeight
+            if !hasMarkedText() {
+                typingAttributes = metrics.typingAttributes
+            }
+        }
         normalizeInsertionIndicator()
     }
 
@@ -943,8 +1136,11 @@ final class MonochromeBodyNSTextView: NSTextView {
 
         for sub in subviews {
             if let indicator = sub as? NSTextInsertionIndicator,
-               indicator.frame.height > targetCursorHeight + 0.5 {
+               abs(indicator.frame.height - targetCursorHeight) > 0.5 {
                 var adjusted = indicator.frame
+                if adjusted.size.height < targetCursorHeight {
+                    adjusted.origin.y -= round((targetCursorHeight - adjusted.size.height) / 2.0)
+                }
                 adjusted.size.height = targetCursorHeight
                 indicator.frame = adjusted
                 indicator.layoutSubtreeIfNeeded()

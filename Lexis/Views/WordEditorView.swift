@@ -11,9 +11,30 @@ struct WordEditorView: View {
     let bodyFocusRequestID: Int
     let onCommitChanges: () -> Void
 
-    @State private var draftTerm: String = ""
-    @State private var draftMarkdown: String = ""
-    @State private var lastValidTerm: String = ""
+    @State private var draftTerm: String
+    @State private var draftMarkdown: String
+    @State private var lastValidTerm: String
+
+    init(
+        entry: WordEntry,
+        isTranslucent: Bool,
+        baseFontSize: CGFloat,
+        titleFocusRequestID: Int,
+        bodyFocusRequestID: Int,
+        onCommitChanges: @escaping () -> Void
+    ) {
+        self.entry = entry
+        self.isTranslucent = isTranslucent
+        self.baseFontSize = baseFontSize
+        self.titleFocusRequestID = titleFocusRequestID
+        self.bodyFocusRequestID = bodyFocusRequestID
+        self.onCommitChanges = onCommitChanges
+
+        let trimmed = entry.term.trimmingCharacters(in: .whitespacesAndNewlines)
+        self._draftTerm = State(initialValue: entry.term)
+        self._draftMarkdown = State(initialValue: entry.noteMarkdown)
+        self._lastValidTerm = State(initialValue: trimmed.isEmpty ? entry.term : trimmed)
+    }
 
     private var titleNSFont: NSFont {
         MonochromeTheme.titleNSFont(for: baseFontSize)
@@ -46,7 +67,6 @@ struct WordEditorView: View {
         }
         .padding(.horizontal, MonochromeTheme.detailHorizontalPadding)
         .padding(.top, MonochromeTheme.detailTopPadding)
-        .padding(.bottom, 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(isTranslucent ? Color.clear : MonochromeTheme.contentBackground)
         .onAppear {

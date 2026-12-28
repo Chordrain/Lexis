@@ -32,9 +32,15 @@ enum MonochromeTheme {
     static let buttonHoverBackground = Color(white: 0.0, opacity: 0.055)
     static let buttonPressedBackground = Color(white: 0.0, opacity: 0.11)
 
-    // MARK: - AppKit Counterparts for Text Views (Cursor & Highlight)
+    // MARK: - AppKit Counterparts for Text Views (Cursor, Highlight & Live Markdown)
     static let nsPrimaryText = NSColor(white: 0.08, alpha: 1.0)
     static let nsBodyText = NSColor(white: 0.12, alpha: 1.0)
+    static let nsItalicText = NSColor(white: 0.18, alpha: 1.0)
+    static let nsHeading2Text = NSColor(white: 0.502, alpha: 1.0)
+    static let nsListMarker = NSColor(white: 0.36, alpha: 1.0)
+    static let nsLinkUnderline = NSColor(white: 0.25, alpha: 1.0)
+    static let nsLinkURL = NSColor(white: 0.46, alpha: 1.0)
+    static let nsSyntaxMarker = NSColor(white: 0.55, alpha: 1.0)
     static let nsInsertionPoint = NSColor(white: 0.10, alpha: 1.0)
     static let nsSelectedTextBackground = NSColor(white: 0.82, alpha: 1.0)
 
@@ -72,6 +78,36 @@ enum MonochromeTheme {
 
     static func bodyNSFont(for baseSize: CGFloat) -> NSFont {
         NSFont.systemFont(ofSize: baseSize, weight: .regular)
+    }
+
+    static func heading1FontSize(for baseSize: CGFloat) -> CGFloat {
+        round(baseSize * 1.45)
+    }
+
+    static func heading2FontSize(for baseSize: CGFloat) -> CGFloat {
+        round(baseSize * 1.05)
+    }
+
+    static func headingLineSpacing(for baseSize: CGFloat) -> CGFloat {
+        round(baseSize * 0.25)
+    }
+
+    static func markdownNSFont(
+        size: CGFloat,
+        weight: NSFont.Weight,
+        isItalic: Bool
+    ) -> NSFont {
+        let baseFont = NSFont.systemFont(ofSize: size, weight: weight)
+        guard isItalic else { return baseFont }
+        let baseDesc = baseFont.fontDescriptor
+        let serifFont: NSFont
+        if let serifDesc = baseDesc.withDesign(.serif),
+           let candidate = NSFont(descriptor: serifDesc, size: size) {
+            serifFont = candidate
+        } else {
+            serifFont = baseFont
+        }
+        return NSFontManager.shared.convert(serifFont, toHaveTrait: .italicFontMask)
     }
 }
 
