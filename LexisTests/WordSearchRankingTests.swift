@@ -269,4 +269,111 @@ final class WordSearchRankingTests: XCTestCase {
         bodyContainer.textView.addSubview(indicator)
         XCTAssertEqual(indicator.frame.height, expectedBodyCursorHeight, accuracy: 0.01)
     }
+
+    @MainActor
+    func testSearchBoxLosesFocusOnOutsideClickAndKeepsArrowCursor() throws {
+        let schema = Schema([WordEntry.self])
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        let modelContainer = try ModelContainer(for: schema, configurations: [config])
+        modelContainer.mainContext.insert(WordEntry(term: "ephemeral", noteMarkdown: "Lasting for a very short time."))
+        try modelContainer.mainContext.save()
+
+        let commandController = AppCommandController()
+        let rootView = MainSplitView()
+            .environment(commandController)
+            .modelContainer(modelContainer)
+            .frame(width: 980, height: 640)
+
+        let hosting = NSHostingView(rootView: rootView)
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 980, height: 640),
+            styleMask: [.titled, .closable, .resizable, .fullSizeContentView],
+            backing: .buffered,
+            defer: false
+        )
+        window.contentView = hosting
+        hosting.layoutSubtreeIfNeeded()
+
+        func collectViews<T: NSView>(in view: NSView) -> [T] {
+            var matches: [T] = []
+            if let typed = view as? T {
+                matches.append(typed)
+            }
+            for sub in view.subviews {
+                let childMatches: [T] = collectViews(in: sub)
+                matches.append(contentsOf: childMatches)
+            }
+            return matches
+        }
+
+        let containers: [SingleLineContainerView] = collectViews(in: hosting)
+        guard let searchContainer = containers.first(where: { $0.textView.identifier == MainSplitView.searchFieldIdentifier }) else {
+            XCTFail("Expected search SingleLineContainerView with searchFieldIdentifier")
+            return
+        }
+        let searchTextView = searchContainer.textView
+
+        let monitors: [OutsideClickDismissMonitor.MonitorNSView] = collectViews(in: hosting)
+        guard let searchMonitor = monitors.first(where: { $0.hitSlop == 0 }) else {
+            XCTFail("Expected OutsideClickDismissMonitor attached to searchBox")
+            return
+        }
+
+        XCTAssertEqual(searchMonitor.bounds.width, 196, accuracy: 0.5)
+        XCTAssertEqual(searchMonitor.bounds.height, 28, accuracy: 0.5)
+
+        // 1. Arrow cursor check on search box (must stay .arrow instead of .iBeam)
+        XCTAssertTrue(searchContainer.usesArrowCursor)
+        XCTAssertTrue(searchTextView.usesArrowCursor)
+        XCTAssertEqual(searchTextView.enclosingScrollView?.documentCursor, .arrow)
+        XCTAssertEqual(searchTextView.enclosingScrollView?.contentView.documentCursor, .arrow)
+
+        NSCursor.iBeam.set()
+        if let syntheticMove = NSEvent.mouseEvent(
+            with: .mouseMoved,
+            location: searchContainer.convert(NSPoint(x: 20, y: 14), to: nil),
+            modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: window.windowNumber,
+            context: nil,
+            eventNumber: 0,
+            clickCount: 0,
+            pressure: 0
+        ) {
+            searchTextView.cursorUpdate(with: syntheticMove)
+            XCTAssertEqual(NSCursor.current, .arrow)
+
+            NSCursor.iBeam.set()
+            searchTextView.mouseEntered(with: syntheticMove)
+            XCTAssertEqual(NSCursor.current, .arrow)
+
+            NSCursor.iBeam.set()
+            searchTextView.mouseMoved(with: syntheticMove)
+            XCTAssertEqual(NSCursor.current, .arrow)
+        }
+
+        // 2. Focus search box, type text, and select text
+        XCTAssertTrue(window.makeFirstResponder(searchTextView))
+        XCTAssertTrue(window.firstResponder === searchTextView)
+        searchTextView.insertText("ephem", replacementRange: searchTextView.selectedRange())
+        searchTextView.setSelectedRange(NSRange(location: 0, length: 5))
+        XCTAssertEqual(searchTextView.selectedRange().length, 5)
+
+        // Clicking INSIDE searchBox capsule bounds must NOT blur searchTextView
+        let insidePointInWindow = searchMonitor.convert(NSPoint(x: 98, y: 14), to: nil)
+        XCTAssertFalse(searchMonitor.handleWindowMouseDown(locationInWindow: insidePointInWindow, in: window))
+        XCTAssertTrue(window.firstResponder === searchTextView)
+        XCTAssertEqual(searchTextView.selectedRange().length, 5)
+
+        // Clicking OUTSIDE searchBox (e.g., reading pane or sidebar) must defocus searchTextView and clear selection
+        let outsideReadingPoint = NSPoint(x: 420, y: 300)
+        XCTAssertTrue(searchMonitor.handleWindowMouseDown(locationInWindow: outsideReadingPoint, in: window))
+        XCTAssertFalse(window.firstResponder === searchTextView)
+        XCTAssertEqual(searchTextView.selectedRange().length, 0)
+        for subview in searchTextView.subviews {
+            if let indicator = subview as? NSTextInsertionIndicator {
+                XCTAssertEqual(indicator.displayMode, .hidden)
+            }
+        }
+    }
 }

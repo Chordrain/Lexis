@@ -10,6 +10,8 @@ struct MonochromeSingleLineField: NSViewRepresentable {
     var placeholder: String = ""
     var placeholderColor: NSColor = NSColor(white: 0.53, alpha: 1.0)
     var focusRequestID: Int = 0
+    var usesArrowCursor: Bool = false
+    var fieldIdentifier: NSUserInterfaceItemIdentifier? = nil
     var onSubmit: (() -> Void)? = nil
     var onEscape: (() -> Void)? = nil
     var onTab: (() -> Void)? = nil
@@ -31,6 +33,8 @@ struct MonochromeSingleLineField: NSViewRepresentable {
         bindCallbacks(to: container, coordinator: context.coordinator)
 
         context.coordinator.isUpdatingProgrammatically = true
+        container.usesArrowCursor = usesArrowCursor
+        container.textView.identifier = fieldIdentifier
         container.updateConfiguration(
             text: text,
             font: font,
@@ -53,6 +57,8 @@ struct MonochromeSingleLineField: NSViewRepresentable {
         bindCallbacks(to: nsView, coordinator: context.coordinator)
 
         context.coordinator.isUpdatingProgrammatically = true
+        nsView.usesArrowCursor = usesArrowCursor
+        nsView.textView.identifier = fieldIdentifier
         nsView.updateConfiguration(
             text: text,
             font: font,
@@ -122,6 +128,14 @@ struct MonochromeSingleLineField: NSViewRepresentable {
 private final class SingleLineClipView: NSClipView {
     override var mouseDownCanMoveWindow: Bool { false }
 
+    override func resetCursorRects() {
+        if let documentCursor {
+            addCursorRect(bounds, cursor: documentCursor)
+        } else {
+            super.resetCursorRects()
+        }
+    }
+
     override func constrainBoundsRect(_ proposedBounds: NSRect) -> NSRect {
         var constrained = super.constrainBoundsRect(proposedBounds)
         constrained.origin.y = 0
@@ -133,6 +147,14 @@ private final class SingleLineScrollView: NSScrollView {
     override var mouseDownCanMoveWindow: Bool { false }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func resetCursorRects() {
+        if let documentCursor {
+            addCursorRect(bounds, cursor: documentCursor)
+        } else {
+            super.resetCursorRects()
+        }
+    }
 
     override func scrollWheel(with event: NSEvent) {
         if abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY), abs(event.scrollingDeltaX) > 0 {
@@ -152,6 +174,21 @@ final class SingleLineContainerView: NSView {
     private var currentFont: NSFont
     private var lastAppliedFont: NSFont?
     private var lastAppliedTextColor: NSColor?
+
+    var usesArrowCursor: Bool = false {
+        didSet {
+            let cursor: NSCursor? = usesArrowCursor ? .arrow : nil
+            scrollView.documentCursor = cursor
+            scrollView.contentView.documentCursor = cursor
+            textView.usesArrowCursor = usesArrowCursor
+            if oldValue != usesArrowCursor {
+                window?.invalidateCursorRects(for: self)
+                window?.invalidateCursorRects(for: scrollView)
+                window?.invalidateCursorRects(for: scrollView.contentView)
+                window?.invalidateCursorRects(for: textView)
+            }
+        }
+    }
 
     var onSubmit: (() -> Void)? {
         didSet { textView.onSubmit = onSubmit }
@@ -234,7 +271,7 @@ final class SingleLineContainerView: NSView {
 
     override func resetCursorRects() {
         super.resetCursorRects()
-        addCursorRect(bounds, cursor: .iBeam)
+        addCursorRect(bounds, cursor: usesArrowCursor ? .arrow : .iBeam)
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
@@ -337,7 +374,16 @@ final class SingleLineNSTextView: NSTextView {
     var onMoveDown: (() -> Void)?
 
     var targetCursorHeight: CGFloat = 0
+    var usesArrowCursor: Bool = false {
+        didSet {
+            if oldValue != usesArrowCursor {
+                updateTrackingAreas()
+                window?.invalidateCursorRects(for: self)
+            }
+        }
+    }
     private var isNormalizingIndicator = false
+    private var arrowCursorTrackingArea: NSTrackingArea?
 
     override var mouseDownCanMoveWindow: Bool { false }
 
@@ -477,6 +523,93 @@ final class SingleLineNSTextView: NSTextView {
             .foregroundColor: textColor
         ]
         normalizeInsertionIndicator()
+    }
+
+    override func resignFirstResponder() -> Bool {
+        let shouldResign = super.resignFirstResponder()
+        if shouldResign {
+            let current = selectedRange()
+            if current.length > 0 {
+                let end = current.upperBound
+                DispatchQueue.main.async { [weak self] in
+                    guard let self, self.window?.firstResponder !== self else { return }
+                    self.setSelectedRange(NSRange(location: end, length: 0))
+                }
+            }
+        }
+        return shouldResign
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let arrowCursorTrackingArea {
+            removeTrackingArea(arrowCursorTrackingArea)
+            self.arrowCursorTrackingArea = nil
+        }
+        guard usesArrowCursor else { return }
+        for area in trackingAreas where area.options.contains(.cursorUpdate) {
+            removeTrackingArea(area)
+        }
+        let area = NSTrackingArea(
+            rect: .zero,
+            options: [.inVisibleRect, .activeAlways, .cursorUpdate, .mouseEnteredAndExited, .mouseMoved],
+            owner: self,
+            userInfo: nil
+        )
+        addTrackingArea(area)
+        arrowCursorTrackingArea = area
+    }
+
+    override func resetCursorRects() {
+        if usesArrowCursor {
+            addCursorRect(visibleRect, cursor: .arrow)
+        } else {
+            super.resetCursorRects()
+        }
+    }
+
+    override func cursorUpdate(with event: NSEvent) {
+        if usesArrowCursor {
+            NSCursor.arrow.set()
+        } else {
+            super.cursorUpdate(with: event)
+        }
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        if usesArrowCursor {
+            NSCursor.arrow.set()
+        } else {
+            super.mouseEntered(with: event)
+        }
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        if usesArrowCursor {
+            NSCursor.arrow.set()
+        } else {
+            super.mouseMoved(with: event)
+        }
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        if usesArrowCursor {
+            NSCursor.arrow.set()
+        }
+        super.mouseDown(with: event)
+        if usesArrowCursor {
+            NSCursor.arrow.set()
+        }
+    }
+
+    override func rightMouseDown(with event: NSEvent) {
+        if usesArrowCursor {
+            NSCursor.arrow.set()
+        }
+        super.rightMouseDown(with: event)
+        if usesArrowCursor {
+            NSCursor.arrow.set()
+        }
     }
 
     override func doCommand(by selector: Selector) {

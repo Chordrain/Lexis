@@ -77,24 +77,44 @@ struct AddWordTopBarCapsule: View {
     }
 }
 
-/// Non-consuming window-scoped click monitor that dismisses the top-bar add capsule
-/// whenever the user clicks outside its bounds in the same window (preserving app-switch focus & single-click actions).
-private struct OutsideClickDismissMonitor: NSViewRepresentable {
-    var onOutsideClick: () -> Void
+/// Non-consuming window-scoped click monitor that notifies whenever the user clicks outside
+/// the view's bounds in the same window (preserving app-switch focus & single-click actions).
+struct OutsideClickDismissMonitor: NSViewRepresentable {
+    var hitSlop: CGFloat = 2
+    var onOutsideClickInWindow: (NSWindow) -> Void
+
+    init(hitSlop: CGFloat = 2, onOutsideClick: @escaping () -> Void) {
+        self.hitSlop = hitSlop
+        self.onOutsideClickInWindow = { _ in onOutsideClick() }
+    }
+
+    init(hitSlop: CGFloat = 2, onOutsideClickInWindow: @escaping (NSWindow) -> Void) {
+        self.hitSlop = hitSlop
+        self.onOutsideClickInWindow = onOutsideClickInWindow
+    }
 
     func makeNSView(context: Context) -> MonitorNSView {
         let view = MonitorNSView()
-        view.onOutsideClick = onOutsideClick
+        view.hitSlop = hitSlop
+        view.onOutsideClickInWindow = onOutsideClickInWindow
         return view
     }
 
     func updateNSView(_ nsView: MonitorNSView, context: Context) {
-        nsView.onOutsideClick = onOutsideClick
+        nsView.hitSlop = hitSlop
+        nsView.onOutsideClickInWindow = onOutsideClickInWindow
     }
 
     final class MonitorNSView: NSView {
-        var onOutsideClick: (() -> Void)?
-        private var eventMonitor: Any?
+        var hitSlop: CGFloat = 2
+        var onOutsideClickInWindow: ((NSWindow) -> Void)?
+        nonisolated(unsafe) private var eventMonitor: Any?
+
+        deinit {
+            if let eventMonitor {
+                NSEvent.removeMonitor(eventMonitor)
+            }
+        }
 
         override func hitTest(_ point: NSPoint) -> NSView? {
             nil
@@ -113,23 +133,30 @@ private struct OutsideClickDismissMonitor: NSViewRepresentable {
                 teardownMonitor()
                 return
             }
-            DispatchQueue.main.async { [weak self] in
-                self?.installMonitorIfNeeded()
+            installMonitorIfNeeded()
+        }
+
+        @discardableResult
+        func handleWindowMouseDown(locationInWindow: NSPoint, in eventWindow: NSWindow?) -> Bool {
+            guard let hostWindow = window,
+                  eventWindow === hostWindow else {
+                return false
             }
+            let localPoint = convert(locationInWindow, from: nil)
+            let activeBounds = hitSlop == 0 ? bounds : bounds.insetBy(dx: -hitSlop, dy: -hitSlop)
+            if !activeBounds.contains(localPoint) {
+                onOutsideClickInWindow?(hostWindow)
+                return true
+            }
+            return false
         }
 
         private func installMonitorIfNeeded() {
             guard eventMonitor == nil, window != nil else { return }
-            eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] event in
-                guard let self,
-                      let hostWindow = self.window,
-                      event.window === hostWindow else {
-                    return event
-                }
-                let localPoint = self.convert(event.locationInWindow, from: nil)
-                if !self.bounds.insetBy(dx: -2, dy: -2).contains(localPoint) {
-                    self.onOutsideClick?()
-                }
+            eventMonitor = NSEvent.addLocalMonitorForEvents(
+                matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+            ) { [weak self] event in
+                self?.handleWindowMouseDown(locationInWindow: event.locationInWindow, in: event.window)
                 return event
             }
         }

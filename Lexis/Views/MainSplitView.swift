@@ -19,6 +19,8 @@ final class AppCommandController {
 }
 
 struct MainSplitView: View {
+    static let searchFieldIdentifier = NSUserInterfaceItemIdentifier("LexisSearchField")
+
     @Environment(\.modelContext) private var modelContext
     @Environment(AppCommandController.self) private var commandController
 
@@ -331,6 +333,8 @@ struct MainSplitView: View {
                 textColor: MonochromeTheme.nsPrimaryText,
                 placeholder: "Search",
                 focusRequestID: searchFocusID,
+                usesArrowCursor: true,
+                fieldIdentifier: Self.searchFieldIdentifier,
                 onSubmit: {
                     if let currentID = selectedWordID,
                        displayedEntries.contains(where: { $0.id == currentID }) {
@@ -378,6 +382,11 @@ struct MainSplitView: View {
                 fillColor: isTranslucent ? Color(white: 0.0, opacity: 0.065) : MonochromeTheme.searchBackground,
                 isTranslucent: isTranslucent
             )
+        )
+        .background(
+            OutsideClickDismissMonitor(hitSlop: 0) { window in
+                defocusSearchIfNeeded(in: window)
+            }
         )
         .focusEffectDisabled()
     }
@@ -578,5 +587,17 @@ struct MainSplitView: View {
     private func isTextInputFirstResponder() -> Bool {
         guard let responder = NSApp.keyWindow?.firstResponder else { return false }
         return responder is NSTextView || responder is NSTextField
+    }
+
+    private func defocusSearchIfNeeded(in window: NSWindow) {
+        guard let textView = window.firstResponder as? NSTextView,
+              textView.identifier == Self.searchFieldIdentifier else {
+            return
+        }
+        window.makeFirstResponder(nil)
+        if textView.selectedRange().length > 0 {
+            let end = textView.selectedRange().upperBound
+            textView.setSelectedRange(NSRange(location: end, length: 0))
+        }
     }
 }
